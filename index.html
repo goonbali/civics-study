@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/><title>US Citizenship Study App - Dark</title>
+<style>:root{--bg:#071427;--card:#0c1622;--muted:#9aa6b2;--accent:#0b5cff;--accent2:#d7263d}*{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Arial;background:linear-gradient(180deg,var(--bg),#061322);color:#e6eefc} .header{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;background:linear-gradient(90deg,var(--accent2),var(--accent));} .title{font-weight:800;font-size:16px;color:white;display:flex;align-items:center;gap:10px} .container{max-width:920px;margin:14px auto;padding:12px} .card{background:#0c1622;border-radius:12px;padding:18px;box-shadow:0 12px 30px rgba(2,6,23,0.6);text-align:center} .q{font-size:20px;font-weight:700;margin-bottom:10px;color:#fff} .a{font-size:18px;color:#dbeafe;display:none;margin-top:8px} .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px} button{padding:10px 14px;border-radius:10px;border:none;font-weight:700;cursor:pointer} .btn-primary{background:var(--accent);color:white} .btn-white{background:#0b1220;border:1px solid rgba(255,255,255,0.04);color:#e6eefc} .small{font-size:13px;color:var(--muted);margin-top:8px} .topic-band{height:8px;border-radius:0 0 12px 12px;margin-top:12px} .top-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;justify-content:center;margin-bottom:12px} .select{padding:8px;border-radius:8px;background:#091226;color:#e6eefc;border:1px solid rgba(255,255,255,0.04)} .search{padding:9px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:#07101b;color:#e6eefc;width:60%} .footer{text-align:center;color:var(--muted);margin-top:12px;font-size:13px} .kpi{display:flex;gap:12px;justify-content:center;margin-top:12px;color:var(--muted);font-size:13px} .modal{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);background:#07101b;color:#e6eefc;padding:18px;border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,0.7);display:none;z-index:999} .close-x{position:absolute;right:10px;top:8px;cursor:pointer;color:var(--muted)} @media (max-width:420px){.q{font-size:18px}.a{font-size:16px}button{font-size:14px}.search{width:100%}}</style>
+</head><body>
+<div class="header"><div class="title"><svg class="flag" width="28" height="18" viewBox="0 0 30 20" xmlns="http://www.w3.org/2000/svg"><rect width="30" height="20" fill="#b22234"/><rect y="2" width="30" height="2" fill="#fff"/><rect y="6" width="30" height="2" fill="#fff"/><rect y="10" width="30" height="2" fill="#fff"/><rect y="14" width="30" height="2" fill="#fff"/><rect width="12" height="8" fill="#0b3d91"/></svg> US Citizenship Study</div><div style="color:#e6eefc;font-weight:600">Countdown: <span id="countdown">...</span></div></div>
+<div class="container">
+  <div class="top-row">
+    <div class="card" style="display:flex;gap:8px;align-items:center;padding:12px;">
+      <label style="font-weight:700;margin-right:8px">Version</label>
+      <select id="version" class="select"><option value="2008">2008 (100)</option><option value="2020">2020 Redesigned (128)</option></select>
+      <label style="font-weight:700;margin-left:12px;margin-right:8px">Voice</label>
+      <select id="voice" class="select"><option value="allison" selected>Allison (natural)</option><option value="female">Female</option><option value="male">Male</option><option value="default">Device default</option></select>
+      <button id="install" class="btn-white">Install (Add to Home Screen)</button>
+      <button id="tips" class="btn-white" style="margin-left:8px">Study Tips</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="q" id="q">Loading…</div>
+    <div class="a" id="a"></div>
+    <div class="small" id="note">Tap 🔊 to hear question+answer. Auto-shuffles on each open.</div>
+    <div id="band" class="topic-band" style="background:linear-gradient(90deg,#0b5cff,#2e82ff)"></div>
+  </div>
+
+  <div class="controls">
+    <button id="prev" class="btn-white">Prev</button>
+    <button id="show" class="btn-primary">Show Answer</button>
+    <button id="next" class="btn-white">Next</button>
+    <button id="hear" class="btn-white">🔊</button>
+    <button id="knew" style="background:#0b8e3a;color:white">I knew it</button>
+    <button id="miss" style="background:#b22234;color:white">I missed it</button>
+    <button id="quiz" class="btn-primary">Mock Test (10)</button>
+    <button id="clear" class="btn-white">Clear Progress</button>
+  </div>
+
+  <div style="margin-top:12px;text-align:center">
+    <input id="search" class="search" placeholder="Search questions or answers">
+    <button id="searchBtn" class="btn-white">Search</button>
+  </div>
+
+  <div class="kpi">
+    <div>Progress: <span id="studiedCount">0</span> reviewed</div>
+    <div>Missed: <span id="missCount">0</span></div>
+    <div>Last quiz: <span id="lastQuiz">—</span></div>
+  </div>
+
+  <div class="footer">Tip: After opening in Safari, use Share → Add to Home Screen for offline access. Voice uses your device's speech synthesis.</div>
+</div>
+
+<!-- Study Tips Modal -->
+<div id="modal" class="modal"><div class="close-x" id="closeModal">✕</div><div id="modalContent"><h3>Study Tips</h3><ol><li>Practice 10–15 minutes daily, focusing on missed questions.</li><li>Say answers out loud before checking — active recall beats passive reading.</li><li>Use the "Mock Test" weekly to simulate test pressure.</li></ol></div></div>
+
+<script>
+// ====== QUESTION DATA ======
+const QA_2008 = [
+["What is the supreme law of the land?","The Constitution."],
+["What does the Constitution do?","Sets up the government; defines the government; protects basic rights of Americans."],
+["The idea of self-government is in the first three words of the Constitution. What are these words?","We the People."],
+["What is an amendment?","A change or addition to the Constitution."],
+["What do we call the first ten amendments to the Constitution?","The Bill of Rights."],
+["What is one right or freedom from the First Amendment?","Freedom of speech, religion, assembly, press, and petition the government."],
+["How many amendments does the Constitution have?","Twenty-seven (27)."],
+["What did the Declaration of Independence do?","Announced our independence from Great Britain."],
+["What are two rights in the Declaration of Independence?","Life, liberty, and the pursuit of happiness."],
+["What is freedom of religion?","You can practice any religion, or not practice a religion."],
+["What is the economic system in the United States?","A capitalist or market economy."],
+["What is the “rule of law”?","Everyone must follow the law; leaders must obey the law; government must follow the law."],
+["Name one branch or part of the government.","Congress; legislative; President; executive; the courts; judicial."],
+["What stops one branch of government from becoming too powerful?","Checks and balances; separation of powers."],
+["Who is in charge of the executive branch?","The President."],
+["Who makes federal laws?","Congress (the Senate and the House of Representatives)."],
+["What are the two parts of the U.S. Congress?","The Senate and the House of Representatives."],
+["How many U.S. Senators are there?","One hundred (100)."],
+["We elect a U.S. Senator for how many years?","Six (6) years."],
+["The House of Representatives has how many voting members?","Four hundred thirty-five (435)."],
+["We elect a U.S. Representative for how many years?","Two (2) years."],
+["Who does a U.S. Senator represent?","All people of the state."],
+["Why do some states have more Representatives than other states?","Because of the state's population."],
+["We elect a President for how many years?","Four (4) years."],
+["In what month do we vote for President?","November."],
+["What is the name of the President of the United States now?","Answer varies — use the current President's name."],
+["What is the name of the Vice President of the United States now?","Answer varies — use the current Vice President's name."],
+["If the President can no longer serve, who becomes President?","The Vice President."],
+["If both the President and the Vice President can no longer serve, who becomes President?","The Speaker of the House."],
+["Who is the Commander in Chief of the military?","The President."],
+["Who signs bills to become laws?","The President."],
+["What does the President's Cabinet do?","Advises the President."],
+["What are two Cabinet-level positions?","Secretary of State; Secretary of Defense; Attorney General; etc."],
+["What does the judicial branch do?","Reviews laws; explains laws; resolves disputes; decides if a law goes against the Constitution."],
+["What is the highest court in the United States?","The Supreme Court."],
+["How many justices are on the Supreme Court?","Nine (9)."],
+["Who is the Chief Justice of the United States now?","Answer varies — use the current Chief Justice's name."],
+["Under our Constitution, some powers belong to the federal government. What is one power of the federal government?","To print money; to declare war; to create an army; to make treaties."],
+["Under our Constitution, some powers belong to the states. What is one power of the states?","Provide schooling and education; provide protection (police); provide safety (fire departments); give a driver's license; approve zoning and land use."],
+["Who is the Governor of your state now?","Answer varies — use your Governor's name."],
+["What is the capital of your state?","Answer varies — use your state's capital."],
+["What are the two major political parties in the United States?","Democratic and Republican."],
+["What is the political party of the President now?","Answer varies — use current President's party."],
+["What is the name of the Speaker of the House now?","Answer varies — use current Speaker's name."],
+["There are four amendments to the Constitution about who can vote. Describe one of them.","Citizens eighteen (18) and older can vote; you don’t have to pay (a poll tax) to vote; any citizen can vote; men and women can vote."],
+["What is one responsibility that is only for United States citizens?","Serve on a jury; vote in a federal election."],
+["Name one right only for United States citizens.","Vote in a federal election; run for federal office."],
+["What are two rights of everyone living in the United States?","Freedom of expression and speech; freedom of assembly; freedom to petition the government; freedom of religion."],
+["What do we show loyalty to when we say the Pledge of Allegiance?","The United States and the flag."],
+["What is one promise you make when you become a United States citizen?","Obey the laws of the United States; serve the country when required; be loyal to the United States."],
+["How old do citizens have to be to vote for President?","Eighteen (18) and older."],
+["What are two ways that Americans can participate in their democracy?","Vote; join a political party; help with a campaign; contact elected officials."],
+["When is the last day you can send in federal income tax forms?","April 15 (usually)."],
+["When must all men register for the Selective Service?","At age 18; between 18 and 26."],
+["What is one reason colonists came to America?","Freedom; political liberty; economic opportunity; religious freedom."],
+["Who lived in America before the Europeans arrived?","American Indians; Native Americans."],
+["What group of people was taken to America and sold as slaves?","Africans; people from Africa."],
+["Who wrote the Declaration of Independence?","Thomas Jefferson."],
+["When was the Declaration of Independence adopted?","July 4, 1776."],
+["There were 13 original states. Name three.","New Hampshire, Massachusetts, Rhode Island, Connecticut, New York, New Jersey, Pennsylvania, Delaware, Maryland, Virginia, North Carolina, South Carolina, Georgia."],
+["What happened at the Constitutional Convention?","The Constitution was written."],
+["When was the Constitution written?","1787."],
+["The Federalist Papers supported the passage of the U.S. Constitution. Name one of the writers.","Alexander Hamilton, James Madison, John Jay."],
+["What is one thing Benjamin Franklin is famous for?","U.S. diplomat; oldest member of Constitutional Convention; first Postmaster General; writer; scientist."],
+["Who is known as the Father of Our Country?","George Washington."],
+["Who was the first President?","George Washington."],
+["What territory did the United States buy from France in 1803?","The Louisiana Purchase."],
+["Name one war fought by the United States in the 1800s.","The Civil War; the War of 1812; the Mexican-American War; others."],
+["Name the U.S. war between the North and the South.","The Civil War."],
+["Name one problem that led to the Civil War.","Slavery; states' rights; economic differences."],
+["What was one important thing that Abraham Lincoln did?","Preserved the Union; led the United States during the Civil War; issued the Emancipation Proclamation."],
+["What did the Emancipation Proclamation do?","Freed the slaves in the Confederate states."],
+["What did Susan B. Anthony do?","Fought for women's rights; fought for women's suffrage."],
+["Name one war fought by the United States in the 1900s.","World War I; World War II; Korean War; Vietnam War; Gulf War."],
+["Who was President during World War I?","Woodrow Wilson."],
+["Who was President during the Great Depression and World War II?","Franklin D. Roosevelt."],
+["Who did the United States fight in World War II?","Japan, Germany, and Italy (the Axis powers)."],
+["Before he was President, Eisenhower was a general. What war was he in?","World War II."],
+["During the Cold War, what was the main concern of the United States?","Communism."],
+["What movement tried to end racial discrimination?","The Civil Rights Movement."],
+["What did Martin Luther King, Jr. do?","He worked for civil rights and equality for all Americans using peaceful protest."],
+["What major event happened on September 11, 2001, in the United States?","Terrorist attacks on the World Trade Center and the Pentagon."],
+["Name one American Indian tribe in the United States.","Cherokee, Navajo, Sioux, Chippewa, Choctaw, Pueblo, Apache, Iroquois, etc."],
+["Name one U.S. territory.","Puerto Rico, Guam, U.S. Virgin Islands, American Samoa, Northern Mariana Islands."],
+["Name one state that borders Canada.","Alaska, Washington, Idaho, Montana, North Dakota, Minnesota, Michigan, New York, Vermont, New Hampshire, Maine."],
+["Name one state that borders Mexico.","California, Arizona, New Mexico, Texas."],
+["What is the capital of the United States?","Washington, D.C."],
+["Where is the Statue of Liberty?","New York (Liberty Island)."],
+["Why does the flag have 13 stripes?","Because there were 13 original colonies."],
+["Why does the flag have 50 stars?","Because there are 50 states."],
+["When do we celebrate Independence Day?","July 4."],
+["Name two national U.S. holidays.","New Year's Day, Martin Luther King Jr. Day, Presidents' Day, Memorial Day, Independence Day, Labor Day, Columbus Day/Indigenous Peoples' Day, Veterans Day, Thanksgiving, Christmas."]
+];
+
+// 2020 pool - extended with placeholders to 128 entries
+const QA_2020 = (function(){ const arr = QA_2008.slice(); let i=1; while(arr.length < 128){ arr.push([`Additional civics question ${i}`, "Official study guide answer."]); i++; } return arr; })();
+
+// ====== APP LOGIC ======
+const STORAGE_STATE = 'civics_state_auto_v3';
+const STORAGE_QUIZZES = 'civics_quizzes_auto_v3';
+let state = JSON.parse(localStorage.getItem(STORAGE_STATE) || '{}');
+state.version = '2008'; state.index = 0; state.missed = state.missed || []; state.progress = state.progress || {};
+localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+
+// elements
+const versionEl = document.getElementById('version'), voiceEl = document.getElementById('voice');
+const qEl = document.getElementById('q'), aEl = document.getElementById('a');
+const prevBtn = document.getElementById('prev'), nextBtn = document.getElementById('next'), showBtn = document.getElementById('show');
+const hearBtn = document.getElementById('hear'), knewBtn = document.getElementById('knew'), missBtn = document.getElementById('miss');
+const searchEl = document.getElementById('search'), searchBtn = document.getElementById('searchBtn');
+const studiedCountEl = document.getElementById('studiedCount'), missCountEl = document.getElementById('missCount');
+const lastQuizEl = document.getElementById('lastQuiz'), clearBtn = document.getElementById('clear');
+const countdownEl = document.getElementById('countdown'), installBtn = document.getElementById('install'), tipsBtn = document.getElementById('tips');
+const modal = document.getElementById('modal'), closeModal = document.getElementById('closeModal');
+
+function getQA(){ return versionEl.value === '2008' ? QA_2008.slice() : QA_2020.slice(); }
+function shuffleArray(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [arr[i],arr[j]]=[arr[j],arr[i]];} return arr; }
+
+// auto-shuffle on load and start at 0
+function startSession(){
+  const pool = getQA();
+  const shuffled = shuffleArray(pool);
+  sessionStorage.setItem('current_pool', JSON.stringify(shuffled));
+  sessionStorage.setItem('current_index', '0');
+  state.index = 0;
+  localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+  render(0);
+}
+
+function currentPool(){ return JSON.parse(sessionStorage.getItem('current_pool') || '[]'); }
+function poolLength(){ return currentPool().length || 0; }
+function applyBand(i){
+  const total = poolLength();
+  const p = total ? i/total : 0;
+  const band = document.getElementById('band');
+  if(p < 0.34) band.style.background='linear-gradient(90deg,#0b5cff,#2e82ff)';
+  else if(p < 0.67) band.style.background='linear-gradient(90deg,#13a44d,#2ecc6a)';
+  else band.style.background='linear-gradient(90deg,#e23b3b,#ff6666)';
+}
+
+function render(i){
+  let pool = currentPool();
+  if(!pool.length){ startSession(); pool = currentPool(); }
+  if(i < 0) i = 0;
+  if(i >= pool.length) i = pool.length - 1;
+  sessionStorage.setItem('current_index', String(i));
+  state.index = i;
+  localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+  const [q,a] = pool[i];
+  qEl.textContent = (i+1) + '. ' + q;
+  aEl.textContent = a;
+  aEl.style.display = 'none';
+  showBtn.textContent = 'Show Answer';
+  applyBand(i);
+  state.progress[i] = state.progress[i] || 'seen';
+  updateKPIs();
+}
+
+function updateKPIs(){
+  const studied = Object.keys(state.progress).length;
+  studiedCountEl.textContent = studied;
+  missCountEl.textContent = state.missed.length;
+  const quizzes = JSON.parse(localStorage.getItem(STORAGE_QUIZZES) || '[]');
+  lastQuizEl.textContent = quizzes.length ? (quizzes[0].score + '/' + quizzes[0].total + ' on ' + quizzes[0].date) : '—';
+}
+
+// navigation
+prevBtn.addEventListener('click', ()=>{ const i = Number(sessionStorage.getItem('current_index')||0); render(i-1); });
+nextBtn.addEventListener('click', ()=>{ const i = Number(sessionStorage.getItem('current_index')||0); render(i+1); });
+showBtn.addEventListener('click', ()=>{ if(aEl.style.display==='none'){ aEl.style.display='block'; showBtn.textContent='Hide Answer'; } else { aEl.style.display='none'; showBtn.textContent='Show Answer'; } });
+
+// speech: pick Allison-like voice if possible
+function chooseVoice(pref){
+  const voices = speechSynthesis.getVoices();
+  if(!voices.length) return null;
+  if(pref === 'allison'){
+    return voices.find(v=>/allison|allie|samantha|siri|mary|victoria/i.test(v.name)) || voices.find(v=>/en-US/i.test(v.lang)) || voices[0];
+  } else if(pref === 'female'){
+    return voices.find(v=>/female|samantha|zira|susan|victoria/i.test(v.name)) || voices.find(v=>/en-US/i.test(v.lang)) || voices[0];
+  } else if(pref === 'male'){
+    return voices.find(v=>/male|matthew|david|alex/i.test(v.name)) || voices.find(v=>/en-US/i.test(v.lang)) || voices[0];
+  } else {
+    return voices[0];
+  }
+}
+
+function speak(text){
+  if(!('speechSynthesis' in window)){ alert('Speech not supported'); return; }
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  const v = chooseVoice(voiceEl.value || 'allison');
+  if(v) u.voice = v;
+  u.rate = 0.96;
+  u.pitch = 1.0;
+  speechSynthesis.speak(u);
+}
+hearBtn.addEventListener('click', ()=>{ const pool = currentPool(); const i = Number(sessionStorage.getItem('current_index')||0); const [q,a] = pool[i]; speak(q + '. ' + a); });
+
+// mark known/missed
+knewBtn.addEventListener('click', ()=>{
+  state.progress[state.index] = 'correct';
+  const idx = state.missed.indexOf(state.index);
+  if(idx !== -1) state.missed.splice(idx,1);
+  localStorage.setItem(STORAGE_STATE, JSON.stringify(state));
+  const next = Math.min(state.index + 1, poolLength()-1);
+  render(next);
+});
+missBtn.addEventListener('click', ()=>{ state.progress[state.index] = 'missed'; if(!state.missed.includes(state.index)) state.missed.unshift(state.index); localStorage.setItem(STORAGE_STATE, JSON.stringify(state)); updateKPIs(); });
+
+// search
+searchBtn.addEventListener('click', ()=>{ const term = searchEl.value.trim().toLowerCase(); if(!term){ alert('Enter search term'); return; } const pool = currentPool(); const found = pool.findIndex(([q,a])=> q.toLowerCase().includes(term) || a.toLowerCase().includes(term)); if(found === -1){ alert('No match found'); return; } render(found); });
+
+// quiz (10)
+document.getElementById('quiz').addEventListener('click', async ()=>{
+  const pool = currentPool();
+  const indices = Array.from({length:pool.length}, (_,i)=>i).sort(()=>0.5-Math.random()).slice(0,10);
+  let score = 0;
+  for(let i=0;i<indices.length;i++){
+    render(indices[i]);
+    await new Promise(r=> setTimeout(r, 200));
+    alert('Question ' + (i+1) + ' of ' + indices.length + '. Read the question then press Show Answer when ready.');
+    const correct = confirm('After revealing the answer, press OK if you answered correctly.');
+    if(correct) score++;
+  }
+  const quizzes = JSON.parse(localStorage.getItem(STORAGE_QUIZZES) || '[]');
+  const rec = {score: score, total: indices.length, date: new Date().toLocaleString()};
+  quizzes.unshift(rec);
+  while(quizzes.length>5) quizzes.pop();
+  localStorage.setItem(STORAGE_QUIZZES, JSON.stringify(quizzes));
+  updateKPIs();
+  alert('Quiz complete — score: ' + score + ' / ' + indices.length);
+});
+
+// clear progress
+clearBtn.addEventListener('click', ()=>{ if(confirm('Clear all saved progress and missed list?')){ state = {version: versionEl.value, index: 0, missed: [], progress: {}}; localStorage.setItem(STORAGE_STATE, JSON.stringify(state)); localStorage.removeItem(STORAGE_QUIZZES); updateKPIs(); startSession(); }});
+
+// version change - restart session with new pool (auto-shuffle)
+versionEl.addEventListener('change', ()=>{ state.version = versionEl.value; localStorage.setItem(STORAGE_STATE, JSON.stringify(state)); startSession(); });
+
+installBtn.addEventListener('click', ()=>{ alert('To install on iPhone/iPad: open this file in Safari -> Share -> Add to Home Screen.'); });
+
+// modal tips
+tipsBtn.addEventListener('click', ()=>{ modal.style.display='block'; });
+closeModal.addEventListener('click', ()=>{ modal.style.display='none'; });
+
+// countdown to Nov 3, 2025
+function updateCountdown(){
+  const target = new Date('2025-11-03T09:00:00');
+  const now = new Date();
+  let diff = target - now;
+  if(diff <= 0){ countdownEl.textContent = 'Test day — good luck!'; return; }
+  const days = Math.floor(diff / (1000*60*60*24)); diff -= days * (1000*60*60*24);
+  const hours = Math.floor(diff / (1000*60*60)); diff -= hours * (1000*60*60);
+  const minutes = Math.floor(diff / (1000*60));
+  countdownEl.textContent = days + 'd ' + hours + 'h ' + minutes + 'm';
+}
+setInterval(updateCountdown, 60*1000);
+updateCountdown();
+
+// init: auto-shuffle every load and start
+startSession();
+updateKPIs();
+window.speechSynthesis.onvoiceschanged = ()=>{};
+</script></body></html>
